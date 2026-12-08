@@ -110,6 +110,8 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:2px}input[type=color]::-
 :root{--b:#ff7a45}
 .slot{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--acc);color:#fff;font:700 11px/1 "Pretendard Variable",Pretendard,system-ui,sans-serif;font-style:normal;margin-right:6px;vertical-align:-3px;flex:none}
 .slot.b{background:var(--b)}
+.slot.wide{width:auto;padding:0 6px}
+.pair .cap b{font-size:14px}
 body.cmp #urlf::before,#urlfB::before{content:"A";left:10px;top:10px;width:18px;height:18px;border:0;border-radius:5px;background:var(--acc);color:#fff;font:700 11px/18px "Pretendard Variable",Pretendard,system-ui,sans-serif;text-align:center}
 #urlfB::before{content:"B";background:var(--b)}
 #urlfB input:focus{border-color:var(--b);box-shadow:0 0 0 3px color-mix(in srgb,var(--b) 25%,transparent)}
@@ -121,12 +123,6 @@ body.cmp #urlf::before,#urlfB::before{content:"A";left:10px;top:10px;width:18px;
 .cap .src{display:block;max-width:240px;margin:2px auto 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font-size:11.5px}
 .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:#f4f5f7;color:#8b8f98;font-size:15px;text-align:center;line-height:1.5}
 .ph .slot{width:44px;height:44px;border-radius:12px;font-size:22px;margin:0}
-.wipe{position:absolute;top:0;bottom:0;width:calc(2px / var(--z));margin-left:calc(-1px / var(--z));background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 12px rgba(0,0,0,.25);pointer-events:none;z-index:2}
-.wipe::after{content:"";position:absolute;top:50%;left:50%;width:calc(30px / var(--z));height:calc(30px / var(--z));margin:calc(-15px / var(--z)) 0 0 calc(-15px / var(--z));border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center/60% no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.wl{position:absolute;bottom:calc(12px / var(--z));z-index:2;pointer-events:none}
-.wl.a{left:calc(10px / var(--z))}.wl.b{right:calc(10px / var(--z))}
-.wl .slot{width:calc(22px / var(--z));height:calc(22px / var(--z));border-radius:calc(6px / var(--z));font-size:calc(12px / var(--z));margin:0;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.lay+.lay{z-index:1}
 @media(max-width:860px){.bbar{flex-wrap:wrap}.bbar>.lbl{width:auto;flex-basis:100%}}
 @media(max-width:860px){.top{flex-wrap:wrap}.urlf{order:3;flex-basis:100%;max-width:none}.drop{margin-left:auto}}
 @media(max-width:700px){.wrap{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);max-height:40vh}.stage{padding:20px 16px 48px}}
@@ -165,24 +161,19 @@ body.cmp #urlf::before,#urlfB::before{content:"A";left:10px;top:10px;width:18px;
     <label class="chk"><input type="checkbox" id="sync" checked>스크롤 동기화</label>
   </div>
   <div class="grp"><span>여백색</span><input type="color" id="bgc" value="#ffffff" aria-label="화면 여백색"></div>
-  <div class="grp"><span>비교</span><div class="seg" id="cmp">
-    <button data-v="off" aria-pressed="true" type="button">끄기</button>
-    <button data-v="side" aria-pressed="false" type="button">나란히</button>
-    <button data-v="fade" aria-pressed="false" type="button">겹쳐보기</button>
-    <button data-v="wipe" aria-pressed="false" type="button">슬라이드</button></div></div>
-  <div class="grp" id="mixg" hidden><span id="mixl">B 투명도</span><input id="mix" type="range" min="0" max="100" value="50" aria-label="비교 정도"><output class="zv" id="mv">50%</output></div>
+  <div class="grp"><label class="chk"><input type="checkbox" id="cmpOn">A안 · B안 비교</label></div>
 </div>
 
 <div class="bbar" id="bbar" hidden>
-  <div class="lbl">비교할 두 번째 화면<br>링크·이미지·영상 모두 가능</div>
+  <div class="lbl">비교할 B안<br>링크·이미지·영상 모두 가능</div>
   <form class="urlf" id="urlfB">
-    <input id="urlB" type="text" inputmode="url" placeholder="B 링크 입력 — 또는 파일을 여기로 끌어다 놓기" aria-label="B 웹사이트 주소">
+    <input id="urlB" type="text" inputmode="url" placeholder="B안 링크 입력 — 또는 파일을 여기로 끌어다 놓기" aria-label="B안 웹사이트 주소">
     <button class="btn pri" type="submit">열기</button>
   </form>
   <div class="drop">
-    <label class="btn" for="fileB">B 파일 올리기</label>
+    <label class="btn" for="fileB">B안 파일 올리기</label>
     <input id="fileB" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>
-    <button class="btn" id="swap" type="button" title="A와 B 자리 바꾸기">A ⇄ B</button>
+    <button class="btn" id="swap" type="button" title="A안과 B안 자리 바꾸기">A ⇄ B</button>
   </div>
 </div>
 
@@ -223,7 +214,7 @@ const D=[
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let st={sel:['se','i16p','gs','ipa','mba'],zoom:34,fit:'width',ori:'p',safe:true,chrome:true,sync:true,bg:'#ffffff',custom:[],cmp:'off',mix:50};
+let st={sel:['se','i16p','gs','ipa','mba'],zoom:34,fit:'width',ori:'p',safe:true,chrome:true,sync:true,bg:'#ffffff',custom:[],cmp:'off'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('devsim')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('devsim',JSON.stringify(st))}catch(e){}};
 const blank=()=>({url:'',type:'img',w:0,h:0,name:'',meta:''});
@@ -288,11 +279,8 @@ function frame(d,layers){
     if(m.type==='url')return `<iframe src="${esc(m.url)}" style="position:absolute;left:${sa.l}px;top:${sa.t}px;width:${w-sa.l-sa.r}px;height:${h-sa.t-sa.b}px" title="${esc(d.n)} ${sl.toUpperCase()}" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
     return m.type==='video'?`<video src="${m.url}" ${style} autoplay muted loop playsinline></video>`:`<img src="${m.url}" ${style} alt="">`;
   };
-  const multi=layers.length>1;
-  const inner=layers.map((x,i)=>{
-    const ls=i===0?'':st.cmp==='fade'?'opacity:var(--mix)':'clip-path:inset(0 0 0 calc(var(--mixp) * 1%))';
-    return `<div class="scroll lay ${x.m.type==='url'?'web':fitCls}" data-sc data-slot="${x.s}" style="${ls}">${content(x.m,x.s)}</div>`;
-  }).join('')+(multi&&st.cmp==='wipe'?`<div class="wipe" style="left:calc(var(--mixp) * 1%)"></div><span class="wl a"><i class="slot a">A</i></span><span class="wl b"><i class="slot b">B</i></span>`:'');
+  const multi=false;
+  const inner=layers.map(x=>`<div class="scroll ${x.m.type==='url'?'web':fitCls}" data-sc data-slot="${x.s}">${content(x.m,x.s)}</div>`).join('');
   const s=sa, sbar=st.chrome&&sbH?`<div class="sb" style="height:${sbH}px;${d.k==='island'?'padding:0 34px':''}"><span>9:41</span><svg width="68" height="12" viewBox="0 0 68 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3.2a9 9 0 0 1 11.6 0l-1.3 1.4a7 7 0 0 0-9 0zM32.4 5.9a5.4 5.4 0 0 1 6.8 0l-1.3 1.4a3.4 3.4 0 0 0-4.2 0zM35.8 8.4l1.2 1.4-1.2 1.4-1.2-1.4z"/><rect x="45.5" y=".5" width="19" height="11" rx="3.2" fill="none" stroke="#000" opacity=".4"/><rect x="47.5" y="2.5" width="15" height="7" rx="1.8"/><rect x="65.5" y="4" width="1.6" height="4" rx=".8" opacity=".4"/></svg></div>`:'';
   const home=st.chrome&&(d.k==='island'||(d.k==='ipad'))?`<div class="hi"></div>`:'';
   const safe=st.safe?['t','b','l','r'].map(k=>s[k]?`<div class="sa ${k}" style="${k==='t'||k==='b'?'height':'width'}:${s[k]}px"></div>`:'').join(''):'';
@@ -307,8 +295,8 @@ function frame(d,layers){
     return diff<2?`<span class="tag ok">${p}원본 폭 ${m.w}px = @${d.r}x 정확히 일치</span>`:m.w<need?`<span class="tag warn">${p}원본 ${m.w}px · 선명하려면 ${Math.round(need)}px 필요</span>`:`<span class="tag">${p}원본 ${m.w}px · @${d.r}x 기준 ${Math.round(need)}px</span>`;
   }).join('');
   const one=layers[0], on=st.cmp!=='off';
-  const title=on&&!multi?`<i class="slot ${one.s}">${one.s.toUpperCase()}</i>`:'';
-  const src=on&&!multi?`<span class="src">${esc(one.m.name||'비어 있음')}</span>`:'';
+  const title=on?`<i class="slot ${one.s} wide">${one.s.toUpperCase()}안</i>`:'';
+  const src=on?`<span class="src">${esc(one.m.name||'비어 있음')}</span>`:'';
   return `<div class="cell"><div class="box" style="width:calc(${fw+ext*2}px * var(--z));height:calc(${DH}px * var(--z))">
    <div class="dev" style="left:calc(${ext}px * var(--z));width:${fw}px;height:${fh}px;border-radius:${rad}px;transform:scale(var(--z))">
     <div class="scr" style="left:${l}px;top:${top}px;width:${w}px;height:${h}px;border-radius:${sr}px;background:${esc(st.bg)}">
@@ -320,15 +308,13 @@ function frame(d,layers){
 function render(){
   const list=all().filter(d=>st.sel.includes(d.id));
   const A={m:M.a,s:'a'},B={m:M.b,s:'b'};
-  const one=d=>st.cmp==='off'?frame(d,[A]):st.cmp==='side'?`<div class="pair">${frame(d,[A])}${frame(d,[B])}</div>`:frame(d,[A,B]);
+  const one=d=>st.cmp==='off'?frame(d,[A]):`<div class="pair">${frame(d,[A])}${frame(d,[B])}</div>`;
   $('#row').innerHTML=list.length?list.map(one).join(''):'<p class="empty">왼쪽에서 기기를 하나 이상 골라주세요.</p>';
   const on=st.cmp!=='off';
   document.body.classList.toggle('cmp',on);
   $('#bbar').hidden=!on;
-  $('#mixg').hidden=!(st.cmp==='fade'||st.cmp==='wipe');
-  $('#mixl').textContent=st.cmp==='wipe'?'경계 위치':'B 투명도';
-  $('#url').placeholder=on?'A 링크 입력 — 예: swipe-file-ten.vercel.app':'URL 입력 — 예: swipe-file-ten.vercel.app';
-  $('#hint').textContent=on?'파일을 A·B 화면 위에 끌어다 놓으면 그쪽으로 들어가요 · 스크롤 동기화는 같은 사이트 안에서만 돼요':'링크를 입력하거나 이미지·영상을 끌어다 놓으세요 · 임베드를 막은 사이트는 빈 화면으로 보여요';
+  $('#url').placeholder=on?'A안 링크 입력 — 예: swipe-file-ten.vercel.app':'URL 입력 — 예: swipe-file-ten.vercel.app';
+  $('#hint').textContent=on?'같은 기기에서 A안(왼쪽)과 B안(오른쪽)을 비교해요 · 파일을 A·B 화면 위에 끌어다 놓으면 그쪽으로 들어가요 · 스크롤 동기화는 같은 사이트 안에서만 돼요':'링크를 입력하거나 이미지·영상을 끌어다 놓으세요 · 임베드를 막은 사이트는 빈 화면으로 보여요';
   renderMeta();
   $('#zv').textContent=st.zoom+'%';
   for(const f of document.querySelectorAll('.web iframe'))f.addEventListener('load',()=>{try{f.contentWindow.addEventListener('scroll',()=>syncFrame(f),{passive:true})}catch(e){}});
@@ -353,10 +339,10 @@ $('#row').addEventListener('scroll',e=>{
 
 const seg=(id,key)=>{const el=$(id);const set=()=>{for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.v===st[key])};set();
   el.addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;st[key]=v;set();save();render()})};
-seg('#fit','fit');seg('#ori','ori');seg('#cmp','cmp');
-$('#mix').value=st.mix;
-const setMix=()=>{const r=document.documentElement.style;r.setProperty('--mix',st.mix/100);r.setProperty('--mixp',st.mix);$('#mv').textContent=st.mix+'%'};setMix();
-$('#mix').addEventListener('input',e=>{st.mix=+e.target.value;save();setMix()});
+seg('#fit','fit');seg('#ori','ori');
+if(st.cmp!=='off')st.cmp='side';
+$('#cmpOn').checked=st.cmp!=='off';
+$('#cmpOn').addEventListener('change',e=>{st.cmp=e.target.checked?'side':'off';save();render()});
 $('#zoom').value=st.zoom;
 const setZ=()=>{document.documentElement.style.setProperty('--z',st.zoom/100);$('#zv').textContent=st.zoom+'%'};setZ();
 $('#zoom').addEventListener('input',e=>{st.zoom=+e.target.value;save();setZ()});
@@ -365,7 +351,7 @@ $('#bgc').value=st.bg;$('#bgc').addEventListener('input',e=>{st.bg=e.target.valu
 
 function renderMeta(){
   if(st.cmp==='off'){$('#meta').innerHTML=M.a.meta||'비어 있음';return}
-  $('#meta').innerHTML=`<i class="slot a">A</i>${M.a.meta||'비어 있음'}<hr style="border:0;border-top:1px solid var(--line);margin:10px 0"><i class="slot b">B</i>${M.b.meta||'비어 있음 — 위 B 칸에 링크나 파일을 넣어주세요'}`;
+  $('#meta').innerHTML=`<i class="slot a wide">A안</i>${M.a.meta||'비어 있음'}<hr style="border:0;border-top:1px solid var(--line);margin:10px 0"><i class="slot b wide">B안</i>${M.b.meta||'비어 있음 — 위 B안 칸에 링크나 파일을 넣어주세요'}`;
 }
 const inp=sl=>$(sl==='b'?'#urlB':'#url');
 const free=m=>{if(m.url&&m.url.startsWith('blob:')&&M.a.url!==M.b.url)URL.revokeObjectURL(m.url)};
