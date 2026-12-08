@@ -70,6 +70,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:2px}input[type=color]::-
 
 /* canvas */
 .stage{overflow:auto;padding:28px 32px 64px;background-color:var(--bg);background-image:radial-gradient(var(--line2) 1px,transparent 1px);background-size:22px 22px}
+.stage{cursor:default}.stage.pan,.stage.pan *{cursor:grabbing!important}.stage.space{cursor:grab}
 .stage.over{box-shadow:inset 0 0 0 2px var(--acc)}
 .hint{display:inline-block;margin:0 0 28px;padding:7px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-size:12px;line-height:1.45}
 .row{display:flex;flex-wrap:wrap;gap:56px 44px;align-items:flex-end}
@@ -79,6 +80,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:2px}input[type=color]::-
 .scr{position:absolute;overflow:hidden;background:#fff}
 .scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
+.scroll:not(.web){cursor:grab}.scroll.drag{cursor:grabbing}.scroll img,.scroll video{user-select:none;-webkit-user-drag:none}
 .web{overflow:hidden}.web iframe{display:block;border:0;background:#fff}
 .scroll img,.scroll video{display:block;margin:0 auto}
 .fit-width img,.fit-width video{width:100%;height:auto}
@@ -147,7 +149,7 @@ body.cmp #urlf::before,#urlfB::before{content:"A";left:10px;top:10px;width:18px;
 </header>
 
 <div class="bar">
-  <div class="grp"><span>배율</span><input id="zoom" type="range" min="10" max="100" value="34" aria-label="배율"><output class="zv" id="zv">34%</output></div>
+  <div class="grp"><span>배율</span><input id="zoom" type="range" min="5" max="200" value="34" aria-label="배율" title="⌘/Ctrl + 휠, 트랙패드 핀치로도 조절"><output class="zv" id="zv">34%</output></div>
   <div class="grp"><span>맞춤</span><div class="seg" id="fit">
     <button data-v="width" aria-pressed="true" type="button">가로 맞춤</button>
     <button data-v="contain" aria-pressed="false" type="button">전체 보기</button>
@@ -213,6 +215,7 @@ const D=[
  {id:'fhd',g:'데스크톱',n:'모니터 FHD',w:1920,h:1080,r:1,k:'monitor'}
 ];
 const $=s=>document.querySelector(s);
+const stg=document.getElementById('stage');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let st={sel:['se','i16p','gs','ipa','mba'],zoom:34,fit:'width',ori:'p',safe:true,chrome:true,sync:true,bg:'#ffffff',custom:[],cmp:'off'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('devsim')||'{}'))}catch(e){}
@@ -314,7 +317,7 @@ function render(){
   document.body.classList.toggle('cmp',on);
   $('#bbar').hidden=!on;
   $('#url').placeholder=on?'A안 링크 입력 — 예: swipe-file-ten.vercel.app':'URL 입력 — 예: swipe-file-ten.vercel.app';
-  $('#hint').textContent=on?'같은 기기에서 A안(왼쪽)과 B안(오른쪽)을 비교해요 · 파일을 A·B 화면 위에 끌어다 놓으면 그쪽으로 들어가요 · 스크롤 동기화는 같은 사이트 안에서만 돼요':'링크를 입력하거나 이미지·영상을 끌어다 놓으세요 · 임베드를 막은 사이트는 빈 화면으로 보여요';
+  $('#hint').textContent=on?'같은 기기에서 A안(왼쪽)과 B안(오른쪽)을 비교해요 · 이미지·영상은 화면을 끌어서 스크롤하면 A·B가 같이 움직여요 · 링크는 보안상 따로 스크롤돼요 · ⌘/Ctrl+휠로 확대·축소, 빈 곳을 끌면 이동':'링크를 입력하거나 이미지·영상을 끌어다 놓으세요 · ⌘/Ctrl+휠이나 핀치로 확대·축소, 빈 곳을 끌면 이동';
   renderMeta();
   $('#zv').textContent=st.zoom+'%';
   for(const f of document.querySelectorAll('.web iframe'))f.addEventListener('load',()=>{try{f.contentWindow.addEventListener('scroll',()=>syncFrame(f),{passive:true})}catch(e){}});
@@ -337,6 +340,22 @@ $('#row').addEventListener('scroll',e=>{
   requestAnimationFrame(()=>syncing=false);
 },true);
 
+// 마우스로 화면을 끌어서 스크롤 (폰에서 손가락으로 미는 것처럼)
+let dg=null;
+$('#row').addEventListener('pointerdown',e=>{
+  const s=e.target.closest('[data-sc]');
+  if(!s||s.classList.contains('web')||e.pointerType!=='mouse'||e.button!==0)return;
+  dg={s,y:e.clientY,x:e.clientX,t:s.scrollTop,l:s.scrollLeft};
+  s.classList.add('drag');s.setPointerCapture(e.pointerId);e.preventDefault();
+});
+$('#row').addEventListener('pointermove',e=>{
+  if(!dg)return;const z=st.zoom/100;
+  dg.s.scrollTop=dg.t-(e.clientY-dg.y)/z;dg.s.scrollLeft=dg.l-(e.clientX-dg.x)/z;
+});
+const endDrag=()=>{if(dg){dg.s.classList.remove('drag');dg=null}};
+$('#row').addEventListener('pointerup',endDrag);$('#row').addEventListener('pointercancel',endDrag);
+$('#row').addEventListener('dragstart',e=>{if(e.target.closest('[data-sc]'))e.preventDefault()});
+
 const seg=(id,key)=>{const el=$(id);const set=()=>{for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.v===st[key])};set();
   el.addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;st[key]=v;set();save();render()})};
 seg('#fit','fit');seg('#ori','ori');
@@ -346,6 +365,46 @@ $('#cmpOn').addEventListener('change',e=>{st.cmp=e.target.checked?'side':'off';s
 $('#zoom').value=st.zoom;
 const setZ=()=>{document.documentElement.style.setProperty('--z',st.zoom/100);$('#zv').textContent=st.zoom+'%'};setZ();
 $('#zoom').addEventListener('input',e=>{st.zoom=+e.target.value;save();setZ()});
+
+// 피그마처럼: ⌘/Ctrl+휠·핀치로 커서 기준 확대/축소, 빈 곳(또는 스페이스) 끌어서 이동
+const ZMIN=5,ZMAX=200;
+function zoomAt(nz,cx,cy){
+  nz=Math.round(Math.min(ZMAX,Math.max(ZMIN,nz)));if(nz===st.zoom)return;
+  const r=stg.getBoundingClientRect(),mx=cx-r.left,my=cy-r.top,k=nz/st.zoom,pl=32,pt=28;
+  const sx=stg.scrollLeft,sy=stg.scrollTop;
+  st.zoom=nz;$('#zoom').value=nz;setZ();save();
+  stg.scrollLeft=(sx+mx-pl)*k+pl-mx;stg.scrollTop=(sy+my-pt)*k+pt-my;
+}
+stg.addEventListener('wheel',e=>{
+  if(!(e.ctrlKey||e.metaKey))return;
+  e.preventDefault();
+  const d=e.deltaMode===1?e.deltaY*16:e.deltaY;
+  const k=Math.abs(d)>=40?(d>0?1/1.2:1.2):Math.exp(-d*0.01); // 마우스 휠은 한 칸에 20%, 트랙패드 핀치는 부드럽게
+  zoomAt(st.zoom*k,e.clientX,e.clientY);
+},{passive:false});
+let gz=0;
+stg.addEventListener('gesturestart',e=>{e.preventDefault();gz=st.zoom});
+stg.addEventListener('gesturechange',e=>{e.preventDefault();zoomAt(gz*e.scale,e.clientX,e.clientY)});
+let pan=null,space=false;
+const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)&&document.activeElement.type!=='range'&&document.activeElement.type!=='checkbox';
+document.addEventListener('keydown',e=>{
+  if(typing())return;
+  if(e.code==='Space'&&!space){space=true;stg.classList.add('space');e.preventDefault()}
+  const mod=e.metaKey||e.ctrlKey;
+  if(mod&&(e.key==='='||e.key==='+')){e.preventDefault();const r=stg.getBoundingClientRect();zoomAt(st.zoom*1.25,r.left+r.width/2,r.top+r.height/2)}
+  if(mod&&e.key==='-'){e.preventDefault();const r=stg.getBoundingClientRect();zoomAt(st.zoom/1.25,r.left+r.width/2,r.top+r.height/2)}
+});
+document.addEventListener('keyup',e=>{if(e.code==='Space'){space=false;stg.classList.remove('space')}});
+stg.addEventListener('pointerdown',e=>{
+  if(e.button!==0&&e.button!==1)return;
+  const onBg=!e.target.closest('[data-sc],button,a,input,label,.cap,.hint');
+  if(!(space||e.button===1||onBg))return;
+  pan={x:e.clientX,y:e.clientY,l:stg.scrollLeft,t:stg.scrollTop};
+  stg.classList.add('pan');stg.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
+},true);
+stg.addEventListener('pointermove',e=>{if(!pan)return;stg.scrollLeft=pan.l-(e.clientX-pan.x);stg.scrollTop=pan.t-(e.clientY-pan.y)});
+const endPan=()=>{if(pan){pan=null;stg.classList.remove('pan')}};
+stg.addEventListener('pointerup',endPan);stg.addEventListener('pointercancel',endPan);
 for(const k of ['safe','chrome','sync']){$('#'+k).checked=st[k];$('#'+k).addEventListener('change',e=>{st[k]=e.target.checked;save();render()})}
 $('#bgc').value=st.bg;$('#bgc').addEventListener('input',e=>{st.bg=e.target.value;save();render()});
 
@@ -387,7 +446,6 @@ $('#swap').addEventListener('click',()=>{
   [st.lastUrl,st.lastUrlB]=[st.lastUrlB,st.lastUrl];save();render();
 });
 const dropSlot=e=>st.cmp!=='off'&&e.target.closest?.('[data-slot]')?.dataset.slot||'a';
-const stg=$('#stage');
 stg.addEventListener('dragover',e=>{e.preventDefault();stg.classList.add('over')});
 stg.addEventListener('dragleave',()=>stg.classList.remove('over'));
 stg.addEventListener('drop',e=>{e.preventDefault();stg.classList.remove('over');load(e.dataTransfer.files[0],dropSlot(e))});
